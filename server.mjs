@@ -7,7 +7,9 @@ import { DatabaseSync } from 'node:sqlite';
 
 const ROOT = path.dirname(fileURLToPath(import.meta.url));
 const PUBLIC_DIR = path.join(ROOT, 'public');
-const DATA_DIR = process.env.DATA_DIR || path.join(ROOT, 'data');
+// Vercel's deployed code directory is read-only. Its /tmp directory is writable,
+// but ephemeral; use persistent storage (or a host with a disk) for durable submissions.
+const DATA_DIR = process.env.DATA_DIR || (process.env.VERCEL ? path.join('/tmp', 'bengaluru-living-atlas') : path.join(ROOT, 'data'));
 const DB_PATH = path.join(DATA_DIR, 'heritage.sqlite');
 const PORT = Number(process.env.PORT || 4173);
 const HOST = process.env.HOST || '127.0.0.1';
