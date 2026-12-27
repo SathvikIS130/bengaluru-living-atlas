@@ -1,0 +1,19 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#112a28">
+  <title>Curator desk · Bengaluru Atlas</title>
+  <link rel="stylesheet" href="/styles.css">
+  <script type="module" src="/curator.js"></script>
+</head>
+<body class="curator-page">
+  <div class="topline"><span>Bengaluru · Karnataka · India</span><span>Atlas curation</span></div>
+  <header class="site-header"><a href="/" class="brand"><span class="brand-mark">B<span>LR</span></span><span class="brand-copy"><strong>Bengaluru</strong><small>The Living Atlas · Curator desk</small></span></a><a class="back-link" href="/">← Back to the atlas</a></header>
+  <main class="curator-main"><div class="curator-intro"><span class="section-number">PRIVATE WORKSPACE</span><h1>Contribution<br><em>review.</em></h1><p>Suggestions stay private until the team has checked the details and permissions.</p></div>
+    <form id="admin-form" class="admin-form"><label for="admin-key">Curator key</label><input id="admin-key" type="password" autocomplete="current-password" required placeholder="Enter the key set for this server"><button type="submit">Open review queue ↗</button><span id="admin-status" role="status"></span></form>
+    <section class="queue-section"><div class="queue-heading"><h2>Review queue</h2><span id="queue-count">Not loaded</span></div><div id="queue-list" class="queue-list"><div class="queue-empty">Enter your curator key to load suggestions.</div></div></section>
+  </main>
+</body>
+</html>

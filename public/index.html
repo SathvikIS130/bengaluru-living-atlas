@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#112a28">
+  <meta name="description" content="A neighbourhood atlas of Bengaluru's places, cultural traditions, and shared histories.">
+  <title>Bengaluru — The Living Atlas</title>
+  <link rel="preconnect" href="https://tiles.openfreemap.org">
+  <link rel="preconnect" href="https://commons.wikimedia.org">
+  <link rel="stylesheet" href="https://unpkg.com/maplibre-gl@5.0.0/dist/maplibre-gl.css">
+  <link rel="stylesheet" href="/styles.css">
+  <script src="https://unpkg.com/maplibre-gl@5.0.0/dist/maplibre-gl.js"></script>
+  <script type="module" src="/app.js"></script>
+</head>
+<body>
+  <div class="grain" aria-hidden="true"></div>
+  <div class="topline"><span>Bengaluru · Karnataka · India</span><span>A living archive of the city <i></i></span></div>
+  <header class="site-header">
+    <a href="#home" class="brand" aria-label="Bengaluru, The Living Atlas"><span class="brand-mark">B<span>LR</span></span><span class="brand-copy"><strong>Bengaluru</strong><small>The Living Atlas</small></span></a>
+    <nav class="main-nav" aria-label="Main navigation"><a href="#explore">Explore</a><a href="#story">City story</a><a href="#contribute">Contribute</a><a href="#explore" class="nav-pill">Open the map <span>↗</span></a></nav>
+    <button class="menu-toggle" id="menu-toggle" aria-expanded="false" aria-label="Toggle navigation"><span></span><span></span></button>
+  </header>
+  <main>
+    <section class="hero" id="home">
+      <div class="hero-image" role="img" aria-label="Wide view over Bengaluru"></div>
+      <div class="hero-shade"></div>
+      <div class="hero-content">
+        <div class="eyebrow"><span class="eyebrow-line"></span> A neighbourhood atlas</div>
+        <h1>A city<br>in <em>many</em><br>layers.</h1>
+        <p>Old markets, garden paths, palace walls and festival nights. Find the Bengaluru stories held by its places and people.</p>
+        <a href="#explore" class="hero-link"><span class="round-arrow">↘</span><span>Walk the atlas</span></a>
+      </div>
+      <div class="hero-index"><span>12° 58′ N</span><span>77° 35′ E</span><b>01 / 09</b></div>
+      <div class="hero-stamp" aria-hidden="true"><span>ನಮ್ಮ</span><b>ಊರು</b><i>OUR CITY · OUR STORIES</i></div>
+      <div class="hero-credit">Panorama: Muhammad Mahdi Karim · <a href="https://commons.wikimedia.org/wiki/File:Bangalore_Panorama.jpg" target="_blank" rel="noreferrer">Wikimedia Commons</a></div>
+    </section>
+    <section class="intro-strip"><div class="intro-note"><span class="section-number">01 — THE ATLAS</span><p>Heritage is more than a monument. It lives in <em>rituals, recipes, routes and memories</em> passed from one neighbour to another.</p></div><div class="intro-stats"><div><strong id="place-count">09</strong><span>STORIES<br>TO BEGIN WITH</span></div><div><strong>1537</strong><span>THE CITY'S<br>FOUNDING YEAR</span></div><a href="#story" class="stats-arrow" aria-label="Read the city history">↘</a></div></section>
+    <section class="explore-section" id="explore">
+      <div class="section-heading"><div><span class="section-number">02 — FIND YOUR BEARING</span><h2>Where would you<br>like to <em>begin?</em></h2></div><p>Pick a pin, search a neighbourhood, or follow a thread through the collection.</p></div>
+      <div class="explore-toolbar"><div class="search-wrap"><span class="search-icon" aria-hidden="true">⌕</span><input id="story-search" type="search" autocomplete="off" placeholder="Try Basavanagudi, Lalbagh, Karaga…" aria-label="Search heritage stories"></div><div class="filter-pills" role="group" aria-label="Filter stories by theme"><button class="filter-chip active" data-category="all" aria-pressed="true">Everything <span id="all-count">09</span></button><button class="filter-chip" data-category="Places" aria-pressed="false">Places</button><button class="filter-chip" data-category="Traditions" aria-pressed="false">Traditions</button><button class="filter-chip" data-category="Memories" aria-pressed="false">City stories</button></div><button class="view-toggle" id="view-toggle" aria-pressed="false"><span>◉</span> Map view</button></div>
+      <div class="atlas-layout">
+        <div class="map-wrap" id="map-wrap"><div id="heritage-map" aria-label="Interactive map of Bengaluru heritage stories"></div><div class="map-topline"><span><i></i> LIVE ATLAS</span><button id="reset-map" type="button">↺ Reset view</button></div><div class="map-search"><span>⌕</span><input id="area-search" type="search" placeholder="Find a Bengaluru area" aria-label="Find a Bengaluru neighbourhood"><button id="area-search-button" type="button">GO</button></div><div class="map-caption"><strong id="map-caption-title">Bengaluru, mapped</strong><span id="map-caption-copy">9 stories · choose a marker to explore</span></div></div>
+        <div class="story-column"><div class="story-column-head"><span id="result-label">THE COLLECTION</span><span id="result-count">09 ENTRIES</span></div><div class="story-grid" id="story-grid" aria-live="polite"><div class="loading-card"><span></span><span></span><span></span></div><div class="loading-card"><span></span><span></span><span></span></div></div></div>
+      </div>
+    </section>
+    <section class="timeline-section" id="story"><div class="timeline-image" role="img" aria-label="Historic Bengaluru panorama"></div><div class="timeline-content"><span class="section-number">03 — A CITY IN TIME</span><h2>Every era leaves<br>a <em>trace.</em></h2><p class="timeline-lede">Bengaluru grew from a fortified settlement into a city of distinct neighbourhoods, institutions and communities.</p><div class="timeline-list"><article><b>1537</b><div><h3>A town takes shape</h3><p>Kempegowda I establishes a mud fort and settlement under the Vijayanagara Empire.</p></div></article><article><b>1761</b><div><h3>Fort in stone</h3><p>Hyder Ali rebuilds the fort in stone during the Mysore Kingdom period.</p></div></article><article><b>1949</b><div><h3>Two towns become one</h3><p>The old city and the British cantonment, once separate, merge into one urban centre.</p></div></article><article><b>2006</b><div><h3>Bengaluru named</h3><p>The Kannada name Bengaluru becomes the city's official name.</p></div></article></div><a class="text-arrow" href="https://bengaluruurban.nic.in/en/history/" target="_blank" rel="noreferrer">Read the district history <span>↗</span></a></div></section>
+    <section class="culture-section"><div class="culture-header"><div><span class="section-number">04 — CULTURE, STILL IN MOTION</span><h2>A city is what<br>it <em>celebrates.</em></h2></div><p>Karaga’s night procession. A hill of fresh groundnuts in Basavanagudi. Flower shows that remake a garden. These traditions are living knowledge—best understood through the people who keep them.</p></div><div class="culture-ribbon"><span>JATRE</span><span>ಕರಗ</span><span>ಹಬ್ಬ</span><span>HABBA</span><span>ಊರು</span><span>OORU</span><span>ಕರಗ</span></div><button class="culture-action" id="show-traditions">Explore festival stories <span>↘</span></button></section>
+    <section class="contribute-section" id="contribute"><div class="contribute-art"><div class="art-orbit orbit-one"></div><div class="art-orbit orbit-two"></div><div class="contribute-sigil">ಕಥೆ</div><span class="art-caption">KATHE / STORY</span></div><div class="contribute-copy"><span class="section-number">05 — ADD A THREAD</span><h2>What story<br>should we <em>keep?</em></h2><p>Know a place, tradition, craft or memory that belongs in the atlas? Send a note to the project team. Every suggestion is saved for review before it is published.</p><form id="contribution-form"><div class="form-row"><label>Your name <small>optional</small><input name="name" maxlength="90" placeholder="How should we credit you?"></label><label>Story kind<select name="category" required><option value="">Choose a theme</option><option>Heritage place</option><option>Festival or tradition</option><option>Person or memory</option><option>Craft, food or art</option></select></label></div><label>What is the story about?<input name="title" required maxlength="120" placeholder="A place, event, person or practice"></label><label>Neighbourhood<input name="place" maxlength="120" placeholder="Where should we look?"></label><label>Tell us a little<textarea name="details" required maxlength="1600" rows="4" placeholder="What makes it meaningful? Where could we learn more?"></textarea></label><label class="consent"><input type="checkbox" name="consent" required><span>I have permission to share these details and understand the team may contact me to verify them.</span></label><div class="form-submit"><button class="submit-button" type="submit"><span>Send story suggestion</span><b>↗</b></button><p id="form-status" role="status"></p></div></form></div></section>
+    <section class="closing-note"><span class="section-number">A NOTE ON SOURCES</span><p>Historical entries link to public references. Festival schedules change; stories about living traditions should be checked with local organisers and knowledge holders.</p><a href="#explore">Back to the map ↑</a></section>
+  </main>
+  <footer><a href="#home" class="footer-brand">Bengaluru <i>— The Living Atlas</i></a><span>MADE FOR A CITY THAT KEEPS BECOMING</span><a href="https://openfreemap.org/" target="_blank" rel="noreferrer">Map data · OpenFreeMap / OpenStreetMap</a><a href="/curator.html">Curator desk ↗</a></footer>
+  <dialog id="story-dialog" class="story-dialog"><button class="dialog-close" id="dialog-close" aria-label="Close story">×</button><div id="dialog-image" class="dialog-image"></div><div class="dialog-body"><span class="dialog-kicker" id="dialog-kicker"></span><h2 id="dialog-title"></h2><span class="dialog-period" id="dialog-period"></span><p id="dialog-detail"></p><div class="dialog-visit" id="dialog-visit"></div><a class="dialog-credit" id="dialog-credit" target="_blank" rel="noreferrer">Photo source ↗</a><div class="dialog-source" id="dialog-source"></div></div></dialog>
+</body>
+</html>
