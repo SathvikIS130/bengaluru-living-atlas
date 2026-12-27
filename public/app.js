@@ -32,7 +32,7 @@ function renderStories() {
     grid.innerHTML = '<div class="empty-state"><b>No story found here yet.</b>Try another neighbourhood or suggest a place for the atlas.</div>';
   } else {
     grid.innerHTML = stories.map((story, index) => `<article class="story-card" tabindex="0" role="button" aria-label="Read ${escapeHtml(story.title)}" data-id="${escapeHtml(story.id)}" style="--card-index:${index}">
-      <div class="story-image"><img src="${escapeHtml(story.photo)}" alt="${escapeHtml(story.photoAlt)}" loading="lazy"><span class="story-tag">${escapeHtml(story.category)}</span><span class="story-open" aria-hidden="true">↗</span></div>
+      <div class="story-image">${story.photo ? `<img src="${escapeHtml(story.photo)}" alt="${escapeHtml(story.photoAlt)}" loading="lazy">` : '<div class="archive-art" aria-hidden="true"><span>COMMUNITY ARCHIVE</span><b>ಕಥೆ</b></div>'}<span class="story-tag">${story.isArchive ? 'Community archive' : escapeHtml(story.category)}</span><span class="story-open" aria-hidden="true">↗</span></div>
       <div class="story-body"><div class="story-area">${escapeHtml(story.place)}</div><h3>${escapeHtml(story.title)}</h3><div class="story-period">${escapeHtml(story.period)}</div><p>${escapeHtml(story.summary)}</p></div>
     </article>`).join('');
     $$('.story-card', grid).forEach(card => {
@@ -51,13 +51,36 @@ function openStory(id) {
   $('#dialog-title').textContent = story.title;
   $('#dialog-period').textContent = story.period;
   $('#dialog-detail').textContent = story.detail;
-  $('#dialog-visit').textContent = `VISIT / FIELDWORK  ·  ${story.visit}`;
+  $('#dialog-visit').textContent = story.isArchive ? `NEIGHBOURHOOD  ·  ${story.place}` : `VISIT / FIELDWORK  ·  ${story.visit}`;
   const credit = $('#dialog-credit');
   credit.href = story.photoPage;
-  credit.textContent = `${story.photoCredit} · View image source ↗`;
-  $('#dialog-image').innerHTML = `<img src="${escapeHtml(story.photo)}" alt="${escapeHtml(story.photoAlt)}">`;
-  $('#dialog-image img').addEventListener('error', event => { event.currentTarget.remove(); }, { once: true });
+  credit.hidden = !story.photoPage;
+  credit.textContent = story.photoPage ? `${story.photoCredit} · View image source ↗` : '';
+  $('#dialog-image').innerHTML = story.photo ? `<img src="${escapeHtml(story.photo)}" alt="${escapeHtml(story.photoAlt)}">` : '<div class="archive-art archive-art-large" aria-hidden="true"><span>COMMUNITY ARCHIVE</span><b>ಕಥೆ</b></div>';
+  $('#dialog-image img')?.addEventListener('error', event => { event.currentTarget.remove(); }, { once: true });
+  const record = [story.contributor ? `Shared by ${story.contributor}` : '', story.storyDate || '', story.source ? `Source: ${story.source}` : '', story.permissionRecorded ? 'Permission recorded' : ''].filter(Boolean);
+  $('#dialog-source').textContent = record.join(' · ');
   $('#story-dialog').showModal();
+}
+
+function renderArchive(items) {
+  const grid = $('#archive-grid');
+  const count = $('#archive-count');
+  count.textContent = `${items.length} ${items.length === 1 ? 'published community story' : 'published community stories'}`;
+  if (!items.length) {
+    grid.innerHTML = '<div class="archive-empty">No community stories have been published yet. Share a real oral history or neighbourhood memory to begin the archive.</div>';
+    return;
+  }
+  grid.innerHTML = items.map(item => `<article class="archive-card">
+    <div class="archive-card-meta">${escapeHtml(item.storyDate)} · ${escapeHtml(item.place)}</div>
+    <h3>${escapeHtml(item.title)}</h3>
+    <p>${escapeHtml(item.details)}</p>
+    <div class="archive-card-credit">Shared by ${escapeHtml(item.contributor)}</div>
+    ${item.source ? `<div class="archive-card-source">Source: ${escapeHtml(item.source)}</div>` : ''}
+    <div class="archive-card-proof">${item.permissionRecorded ? 'Permission recorded' : 'Permission not recorded'}</div>
+    <button class="archive-open" type="button" data-story="community-${escapeHtml(item.id)}">Open in atlas ↗</button>
+  </article>`).join('');
+  $$('.archive-open', grid).forEach(button => button.addEventListener('click', () => openStory(button.dataset.story)));
 }
 
 function renderMarkers(stories = state.stories) {
@@ -181,6 +204,8 @@ async function submitContribution(event) {
         title: data.get('title'),
         place: data.get('place'),
         details: data.get('details'),
+        storyDate: data.get('storyDate'),
+        source: data.get('source'),
         consent: data.get('consent') === 'on'
       })
     });
@@ -241,7 +266,16 @@ async function start() {
     state.stories = await response.json();
     $('#place-count').textContent = String(state.stories.length).padStart(2, '0');
     $('#all-count').textContent = String(state.stories.length).padStart(2, '0');
+    $('#hero-total').textContent = String(state.stories.length).padStart(2, '0');
     renderStories();
+    try {
+      const archiveResponse = await fetch('/api/archive');
+      if (!archiveResponse.ok) throw new Error('Could not load the community archive.');
+      renderArchive(await archiveResponse.json());
+    } catch {
+      $('#archive-count').textContent = 'Archive unavailable';
+      $('#archive-grid').innerHTML = '<div class="archive-empty">The community archive could not load. Refresh the page to try again.</div>';
+    }
   } catch {
     $('#story-grid').innerHTML = '<div class="empty-state"><b>The atlas could not connect.</b>Start the local server and refresh this page.</div>';
   }

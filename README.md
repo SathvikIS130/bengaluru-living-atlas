@@ -20,14 +20,16 @@ No package installation is required. The first server start creates `data/herita
 
 ## Backend routes
 
-- `GET /api/stories` returns the atlas entries. Optional query parameters: `q`, `category`, and `area`.
+- `GET /api/stories` returns the atlas entries and approved community stories. Optional query parameters: `q`, `category`, and `area`.
+- `GET /api/archive` returns only published community stories with their date, neighbourhood, contributor credit, source note, and permission-backed status.
 - `POST /api/contributions` validates and stores a community suggestion in the SQLite review queue.
 - `GET /api/contributions` returns the private review queue when the `X-Atlas-Admin-Key` header matches `ATLAS_ADMIN_KEY`.
 - `PATCH /api/contributions/:id` marks a suggestion reviewed or returns it to pending, using the same curator key.
+- `POST /api/contributions/:id/publish` adds Bengaluru map coordinates and publishes a permitted suggestion to the atlas.
 - `DELETE /api/contributions/:id` permanently removes a suggestion, using the same curator key.
 - `GET /api/health` reports whether the local service is running.
 
-The server listens on `127.0.0.1` by default. The map and photo services need internet access.
+The server listens on `127.0.0.1` by default. The map and photo services need internet access. Community suggestions now require a neighbourhood and a date or approximate period. A curator must enter coordinates within Bengaluru to publish one. The community archive starts empty until real, permission-cleared stories are submitted and approved.
 
 ## Deploy online with Render
 
