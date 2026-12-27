@@ -2,6 +2,10 @@
 
 A small full-stack community heritage atlas built with a modular browser frontend, a Node.js HTTP server, and Node's built-in SQLite database.
 
+## Live site
+
+Open the hosted atlas at [bengaluru-living-atlas.vercel.app](https://bengaluru-living-atlas.vercel.app/). The curator review page is at [bengaluru-living-atlas.vercel.app/curator.html](https://bengaluru-living-atlas.vercel.app/curator.html).
+
 ## Run locally
 
 1. Install Node.js 24 or later if it is not already installed.
