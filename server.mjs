@@ -84,6 +84,7 @@ const getStories = db.prepare(`SELECT ${storyColumns} FROM stories ORDER BY CASE
 const addContribution = db.prepare(`INSERT INTO contributions (name,category,title,place,details,consent) VALUES (?,?,?,?,?,?)`);
 const getContributions = db.prepare(`SELECT id,name,category,title,place,details,status,created_at AS createdAt FROM contributions ORDER BY created_at DESC`);
 const updateContribution = db.prepare(`UPDATE contributions SET status=? WHERE id=?`);
+const deleteContribution = db.prepare(`DELETE FROM contributions WHERE id=?`);
 
 const mimeTypes = {
   '.html': 'text/html; charset=utf-8',
@@ -114,8 +115,11 @@ async function readJson(request, limit = 18_000) {
     if (size > limit) throw Object.assign(new Error('Request is too large.'), { statusCode: 413 });
     chunks.push(chunk);
   }
-  try { return JSON.parse(Buffer.concat(chunks).toString('utf8')); }
-  catch { throw Object.assign(new Error('Please send a valid JSON request.'), { statusCode: 400 }); }
+  let body = null;
+  try { body = JSON.parse(Buffer.concat(chunks).toString('utf8')); }
+  catch { /* handled below */ }
+  if (!body || typeof body !== 'object' || Array.isArray(body)) throw Object.assign(new Error('Please send a valid JSON request.'), { statusCode: 400 });
+  return body;
 }
 
 function clean(value, maxLength) {
@@ -128,9 +132,26 @@ function hasAdminAccess(request) {
   return Boolean(ADMIN_KEY && supplied.length === expected.length && timingSafeEqual(supplied, expected));
 }
 
+// Allow 5 suggestions per address every 10 minutes (kept in memory).
+const recent = new Map();
+function isRateLimited(request) {
+  const forwarded = process.env.TRUST_PROXY === '1' ? String(request.headers['x-forwarded-for'] || '').split(',')[0].trim() : '';
+  const address = forwarded || request.socket.remoteAddress;
+  const now = Date.now();
+  for (const [key, times] of recent) {
+    if (now - times.at(-1) > 600_000) recent.delete(key);
+  }
+  const times = (recent.get(address) || []).filter(time => now - time < 600_000);
+  if (times.length >= 5) return true;
+  recent.set(address, [...times, now]);
+  return false;
+}
+
 async function route(request, response) {
   const requestUrl = new URL(request.url || '/', `http://${HOST}:${PORT}`);
-  const pathname = decodeURIComponent(requestUrl.pathname);
+  let pathname;
+  try { pathname = decodeURIComponent(requestUrl.pathname); }
+  catch { return sendJson(response, 400, { error: 'Malformed URL.' }); }
 
   if (request.method === 'GET' && pathname === '/api/health') {
     return sendJson(response, 200, { ok: true, stories: Number(db.prepare('SELECT COUNT(*) AS count FROM stories').get().count) });
@@ -161,6 +182,7 @@ async function route(request, response) {
     };
     if (!contribution.category || !contribution.title || !contribution.details) return sendJson(response, 400, { error: 'Add a story type, title and a few details.' });
     if (!contribution.consent) return sendJson(response, 400, { error: 'Please confirm you have permission to share these details.' });
+    if (isRateLimited(request)) return sendJson(response, 429, { error: 'Too many suggestions. Please try again in a few minutes.' });
     const result = addContribution.run(contribution.name, contribution.category, contribution.title, contribution.place, contribution.details, 1);
     return sendJson(response, 201, { ok: true, id: Number(result.lastInsertRowid), status: 'pending' });
   }
@@ -178,6 +200,12 @@ async function route(request, response) {
     catch (error) { return sendJson(response, error.statusCode || 400, { error: error.message }); }
     if (!['reviewed', 'pending'].includes(body.status)) return sendJson(response, 400, { error: 'Status must be reviewed or pending.' });
     const result = updateContribution.run(body.status, Number(reviewMatch[1]));
+    return sendJson(response, result.changes ? 200 : 404, result.changes ? { ok: true } : { error: 'Suggestion not found.' });
+  }
+
+  if (request.method === 'DELETE' && reviewMatch) {
+    if (!hasAdminAccess(request)) return sendJson(response, 401, { error: 'Curator access required.' });
+    const result = deleteContribution.run(Number(reviewMatch[1]));
     return sendJson(response, result.changes ? 200 : 404, result.changes ? { ok: true } : { error: 'Suggestion not found.' });
   }
 

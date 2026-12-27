@@ -106,6 +106,8 @@ function initializeMap() {
   map.addControl(new maplibregl.NavigationControl({ showCompass: false }), 'bottom-right');
   map.addControl(new maplibregl.AttributionControl({ customAttribution: '© OpenFreeMap · © OpenMapTiles · © OpenStreetMap contributors' }));
   map.on('click', event => {
+    // Pin clicks also reach the map; leave them to the marker's popup.
+    if (event.originalEvent.target.closest('.maplibregl-marker')) return;
     const point = { lat: event.lngLat.lat, lng: event.lngLat.lng };
     let closest = null;
     let best = Infinity;
@@ -126,7 +128,14 @@ async function findArea() {
   const button = $('#area-search-button');
   const query = input.value.trim();
   if (!query) return;
-  const local = state.stories.find(story => story.area.toLowerCase().includes(query.toLowerCase()) || story.place.toLowerCase().includes(query.toLowerCase()));
+  const wanted = query.toLowerCase();
+  // The city name alone means "show everything", not one neighbourhood.
+  if (wanted === 'bengaluru' || wanted === 'bangalore') {
+    clearArea();
+    state.map?.easeTo({ center: [77.5946, 12.9716], zoom: 11.7, duration: 900 });
+    return;
+  }
+  const local = state.stories.find(story => story.area.toLowerCase().includes(wanted) || story.place.split('·')[0].toLowerCase().includes(wanted));
   if (local) {
     selectArea(local.area, { lat: local.lat, lng: local.lng });
     state.map?.easeTo({ center: [local.lng, local.lat], zoom: 14, duration: 900 });

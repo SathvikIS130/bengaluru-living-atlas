@@ -24,6 +24,7 @@ No package installation is required. The first server start creates `data/herita
 - `POST /api/contributions` validates and stores a community suggestion in the SQLite review queue.
 - `GET /api/contributions` returns the private review queue when the `X-Atlas-Admin-Key` header matches `ATLAS_ADMIN_KEY`.
 - `PATCH /api/contributions/:id` marks a suggestion reviewed or returns it to pending, using the same curator key.
+- `DELETE /api/contributions/:id` permanently removes a suggestion, using the same curator key.
 - `GET /api/health` reports whether the local service is running.
 
 The server listens on `127.0.0.1` by default. The map and photo services need internet access.
@@ -34,7 +35,7 @@ This project includes a `Dockerfile` for Render. Render's local filesystem is te
 
 1. Create a GitHub repository and upload the contents of this project folder (`outputs`). Do not commit the `data/` folder or a `.env` file.
 2. In Render, choose **New → Web Service**, connect that GitHub repository, and select **Docker** as the runtime. If the repository contains this project in a subfolder, set the Dockerfile path to that folder's `Dockerfile`.
-3. Set the service name and region. Add environment variables `HOST=0.0.0.0` and `DATA_DIR=/var/data`. Render supplies `PORT` automatically; the Docker image defaults to port `10000`.
+3. Set the service name and region. Add environment variables `HOST=0.0.0.0`, `DATA_DIR=/var/data`, and `TRUST_PROXY=1` so submission limits use the visitor IP forwarded by Render. Render supplies `PORT` automatically; the Docker image defaults to port `10000`.
 4. In the service's **Disks** settings, attach a disk mounted at `/var/data`. Persistent disks are available on paid web services; Render lists SSD storage at $0.25 per GB per month. The service compute may also have a charge. Check the current plan price before creating the service.
 5. Add `ATLAS_ADMIN_KEY` as a long, private secret in Render's environment settings. Do not put it in GitHub. Use this key at `/curator.html` to access the review queue.
 6. Deploy. Once it is live, open the Render URL and confirm `/api/health` reports `ok`.

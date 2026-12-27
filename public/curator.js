@@ -48,7 +48,24 @@ async function loadQueue() {
         button.disabled = false;
       }
     });
-    card.append(copy, button);
+    const remove = node('button', '', 'Delete');
+    remove.type = 'button';
+    remove.addEventListener('click', async () => {
+      if (!window.confirm(`Delete "${item.title}" permanently?`)) return;
+      remove.disabled = true;
+      try {
+        const result = await fetch(`/api/contributions/${item.id}`, { method: 'DELETE', headers: { 'X-Atlas-Admin-Key': curatorKey } });
+        if (!result.ok) throw new Error('Could not delete this suggestion.');
+        await loadQueue();
+      } catch (error) {
+        status.textContent = error.message;
+        remove.disabled = false;
+      }
+    });
+    const actions = node('div');
+    actions.style.cssText = 'display:flex;gap:8px';
+    actions.append(button, remove);
+    card.append(copy, actions);
     list.append(card);
   });
 }
